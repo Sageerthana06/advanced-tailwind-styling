@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Paws - Dog Adoption</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="bg-gray-100">
+
+    <!-- Header -->
+    <header class="bg-orange-500 text-white text-center py-8">
+        <h1 class="text-4xl font-bold">🐾 Happy Paws</h1>
+        <p class="mt-2">Find Your Perfect Furry Friend</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto p-6">
+
+        <h2 class="text-3xl font-bold text-gray-800 mb-6 text-center">
+            Our Lovely Dogs
+        </h2>
+
+        <!-- Search and Advanced Filters -->
+        <div class="bg-white p-5 rounded-xl shadow-md mb-8">
+
+            <input id="searchInput" type="text" placeholder="Search dogs..."
+                class="w-full p-3 rounded-lg border mb-4 focus:outline-none focus:ring-2 focus:ring-orange-400">
+
+            <h3 class="font-bold text-gray-700 mb-3">More Filters</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+                <!-- Size -->
+                <select id="categoryFilter" class="p-3 rounded-lg border">
+                    <option value="all">All Sizes</option>
+                    <option value="Small">Small</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Large">Large</option>
+                </select>
+
+                <!-- Gender -->
+                <select id="genderFilter" class="p-3 rounded-lg border">
+                    <option value="all">All Genders</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+
+                <!-- Breed -->
+                <select id="breedFilter" class="p-3 rounded-lg border">
+                    <option value="all">All Breeds</option>
+                    <option value="Golden Retriever">Golden Retriever</option>
+                    <option value="German Shepherd">German Shepherd</option>
+                    <option value="Beagle">Beagle</option>
+                    <option value="Pomeranian">Pomeranian</option>
+                    <option value="Labrador">Labrador</option>
+                    <option value="French Bulldog">French Bulldog</option>
+                </select>
+
+                <!-- Color -->
+                <select id="colorFilter" class="p-3 rounded-lg border">
+                    <option value="all">All Colors</option>
+                    <option value="Golden">Golden</option>
+                    <option value="Black">Black</option>
+                    <option value="Brown">Brown</option>
+                    <option value="White">White</option>
+                </select>
+
+            </div>
+
+            <!-- Clear Filters -->
+            <button id="clearFilters"
+                class="mt-4 bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition">
+                Clear Filters
+            </button>
+
+        </div>
+
+        <!-- Dog Cards -->
+        <div id="dogContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        </div>
+
+        <!-- No Results -->
+        <p id="noResults" class="hidden text-center text-gray-500 mt-8">
+            No dogs found!
+        </p>
+
+    </main>
+
+    <script>
+
+        // Dog Data
+        const dogs = [
+
+            {
+                name: "Golden Retriever",
+                category: "Large",
+                gender: "Male",
+                color: "Golden",
+                description: "Friendly, intelligent and playful companion.",
+                price: "$500",
+                rating: "⭐⭐⭐⭐⭐",
+                image: "https://images.unsplash.com/photo-1633722715463-d30f4f325e24?w=500"
+            },
+
+            {
+                name: "German Shepherd",
+                category: "Large",
+                gender: "Male",
+                color: "Black",
+                description: "Loyal, confident and courageous dog.",
+                price: "$600",
+                rating: "⭐⭐⭐⭐⭐",
+                image: "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?w=500"
+            },
+
+            {
+                name: "Beagle",
+                category: "Medium",
+                gender: "Female",
+                color: "Brown",
+                description: "Curious, cheerful and loving family pet.",
+                price: "$350",
+                rating: "⭐⭐⭐⭐",
+                image: "https://images.unsplash.com/photo-1505628346881-b72b27e84530?w=500"
+            },
+
+            {
+                name: "Pomeranian",
+                category: "Small",
+                gender: "Female",
+                color: "White",
+                description: "Cute, energetic and fluffy little friend.",
+                price: "$400",
+                rating: "⭐⭐⭐⭐⭐",
+                image: "https://images.unsplash.com/photo-1593134257782-e89567b7718a?w=500"
+            },
+
+            {
+                name: "Labrador",
+                category: "Large",
+                gender: "Male",
+                color: "Black",
+                description: "Gentle, active and family-friendly dog.",
+                price: "$550",
+                rating: "⭐⭐⭐⭐⭐",
+                image: "https://images.unsplash.com/photo-1517849845537-4d257902454a?w=500"
+            },
+
+            {
+                name: "French Bulldog",
+                category: "Small",
+                gender: "Female",
+                color: "Brown",
+                description: "Playful, affectionate and charming pet.",
+                price: "$700",
+                rating: "⭐⭐⭐⭐",
+                image: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?w=500"
+            }
+
+        ];
+
+
+        // Get HTML Elements
+        const container = document.getElementById("dogContainer");
+
+        const searchInput = document.getElementById("searchInput");
+
+        const categoryFilter = document.getElementById("categoryFilter");
+
+        const genderFilter = document.getElementById("genderFilter");
+
+        const breedFilter = document.getElementById("breedFilter");
+
+        const colorFilter = document.getElementById("colorFilter");
+
+        const clearFilters = document.getElementById("clearFilters");
+
+        const noResults = document.getElementById("noResults");
+
+
+        // Display Dog Cards
+        function displayDogs(dogList) {
+
+            container.innerHTML = "";
+
+            noResults.classList.toggle("hidden", dogList.length !== 0);
+
+            dogList.forEach(dog => {
+
+                const card = document.createElement("div");
+
+                card.className = "bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl hover:-translate-y-2 transition duration-300";
+
+                card.innerHTML = `
+
+                    <div class="relative">
+
+                        <img src="${dog.image}"
+                            alt="${dog.name}"
+                            class="w-full h-52 object-cover">
+
+                        <button class="favorite absolute top-3 right-3 bg-white rounded-full w-10 h-10 text-red-500 hover:bg-red-500 hover:text-white transition">
+
+                            <i class="fa-regular fa-heart"></i>
+
+                        </button>
+
+                    </div>
+
+                    <div class="p-5">
+
+                        <span class="text-xs bg-orange-100 text-orange-600 px-3 py-1 rounded-full">
+                            ${dog.category}
+                        </span>
+
+                        <h3 class="text-xl font-bold mt-3 text-gray-800">
+                            ${dog.name}
+                        </h3>
+
+                        <p class="text-gray-500 text-sm mt-2">
+                            ${dog.description}
+                        </p>
+
+                        <p class="text-sm text-gray-600 mt-2">
+                            Gender: ${dog.gender}
+                        </p>
+
+                        <p class="text-sm text-gray-600">
+                            Color: ${dog.color}
+                        </p>
+
+                        <div class="mt-3 text-yellow-500">
+                            ${dog.rating}
+                        </div>
+
+                        <div class="flex justify-between items-center mt-4">
+
+                            <span class="text-xl font-bold text-orange-500">
+                                ${dog.price}
+                            </span>
+
+                            <span class="text-green-600 text-sm font-semibold">
+                                Available
+                            </span>
+
+                        </div>
+
+                        <label class="flex items-center gap-2 mt-4 text-gray-600">
+
+                            <input type="checkbox" class="accent-orange-500">
+
+                            Select Dog
+
+                        </label>
+
+                    </div>
+
+                `;
+
+                container.appendChild(card);
+
+            });
+
+
+            // Favorite Button Functionality
+            document.querySelectorAll(".favorite").forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    const icon = button.querySelector("i");
+
+                    icon.classList.toggle("fa-regular");
+
+                    icon.classList.toggle("fa-solid");
+
+                });
+
+            });
+
+        }
+
+
+        // Search and Filter Functionality
+        function filterDogs() {
+
+            const searchText = searchInput.value.trim().toLowerCase();
+
+            const selectedCategory = categoryFilter.value;
+
+            const selectedGender = genderFilter.value;
+
+            const selectedBreed = breedFilter.value;
+
+            const selectedColor = colorFilter.value;
+
+
+            const filteredDogs = dogs.filter(dog => {
+
+                const matchesSearch =
+                    dog.name.toLowerCase().includes(searchText) ||
+                    dog.description.toLowerCase().includes(searchText);
+
+                const matchesCategory =
+                    selectedCategory === "all" ||
+                    dog.category === selectedCategory;
+
+                const matchesGender =
+                    selectedGender === "all" ||
+                    dog.gender === selectedGender;
+
+                const matchesBreed =
+                    selectedBreed === "all" ||
+                    dog.name === selectedBreed;
+
+                const matchesColor =
+                    selectedColor === "all" ||
+                    dog.color === selectedColor;
+
+
+                return matchesSearch &&
+                    matchesCategory &&
+                    matchesGender &&
+                    matchesBreed &&
+                    matchesColor;
+
+            });
+
+
+            displayDogs(filteredDogs);
+
+        }
+
+
+        // Search Event
+        searchInput.addEventListener("input", filterDogs);
+
+
+        // Filter Events
+        categoryFilter.addEventListener("change", filterDogs);
+
+        genderFilter.addEventListener("change", filterDogs);
+
+        breedFilter.addEventListener("change", filterDogs);
+
+        colorFilter.addEventListener("change", filterDogs);
+
+
+        // Clear All Filters
+        clearFilters.addEventListener("click", () => {
+
+            searchInput.value = "";
+
+            categoryFilter.value = "all";
+
+            genderFilter.value = "all";
+
+            breedFilter.value = "all";
+
+            colorFilter.value = "all";
+
+            displayDogs(dogs);
+
+        });
+
+
+        // Initial Display
+        displayDogs(dogs);
+
+    </script>
+
+</body>
+
+</html>
